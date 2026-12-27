@@ -1,0 +1,63 @@
+# =====================================================================
+#  INFORMATIONS DE LA PERSONNE
+#  Remplacez le texte entre guillemets. Gardez les guillemets.
+#  Si une ligne ne sert pas, mettez simplement "" (elle ne s'affichera pas).
+#  Après une modification de ce fichier, le site met 1 à 2 minutes à se mettre à jour.
+# =====================================================================
+
+prenom: "Prénom"
+nom: "NOM"
+poste: "Poste (ex : Maître de conférences)"
+discipline: "Discipline (ex : Sciences de l'éducation)"
+laboratoire: "Nom du laboratoire (ex : UR 0000)"
+universite: "Nom de l'université"
+adresse: "Bureau, bâtiment, adresse postale"
+email: "prenom.nom@exemple.fr"
+telephone: ""
+
+# Photo : déposez la photo dans le dossier "images" puis écrivez son nom ici
+# (ex : "images/photo.jpg")
+photo: "images/photo.svg"
+
+# Liens externes : collez l'adresse entre les guillemets ("" = non affiché)
+liens:
+  - nom: "HAL"
+    url: ""
+  - nom: "ORCID"
+    url: ""
+  - nom: "Google Scholar"
+    url: ""
+  - nom: "Page du laboratoire"
+    url: ""
+
+# =====================================================================
+#  MENU DU SITE (l'ordre ici est l'ordre dans le menu)
+# =====================================================================
+
+menu:
+  - titre: "Accueil"
+    lien: "index.html"
+  - titre: "Recherche"
+    lien: "recherche.html"
+  - titre: "Parcours"
+    lien: "parcours.html"
+  - titre: "Publications"
+    lien: "publications.html"
+  - titre: "Enseignement"
+    lien: "enseignement.html"
+
+# =====================================================================
+#  RÉGLAGES TECHNIQUES (pas besoin d'y toucher)
+# =====================================================================
+
+description: "Site personnel"
+lang: fr
+
+# Adresse du site sur GitHub Pages.
+# Avec un nom de domaine (ex. www.mondomaine.fr) : baseurl: "" et url: "https://www.mondomaine.fr"
+url: "https://chlogrct.github.io"
+baseurl: "/oliv_website"
+
+markdown: kramdown
+exclude:
+  - README.md

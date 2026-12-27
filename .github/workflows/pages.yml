@@ -1,0 +1,49 @@
+# Construit le site avec Jekyll et le publie sur GitHub Pages
+# à chaque modification de la branche main (y compris depuis le crayon sur github.com).
+name: Publier le site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # bouton "Run workflow" dans l'onglet Actions, pour relancer à la main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Une seule publication à la fois : si deux modifications arrivent coup sur coup,
+# la plus ancienne est annulée et seule la plus récente est publiée.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Préparer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Construire le site avec Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      - name: Envoyer le site construit
+        uses: actions/upload-pages-artifact@v3
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - name: Publier sur GitHub Pages
+        id: deploiement
+        uses: actions/deploy-pages@v4

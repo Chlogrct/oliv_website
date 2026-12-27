@@ -1,0 +1,23 @@
+---
+layout: default
+---
+<section class="carte">
+  <img class="photo" src="{{ site.photo | relative_url }}" alt="Photo de {{ site.prenom }} {{ site.nom }}">
+  <div class="identite">
+    {% if site.poste != "" %}<p class="surtitre">{{ site.poste }}</p>{% endif %}
+    <h1>{{ site.prenom }} {{ site.nom }}</h1>
+    {% if site.discipline != "" %}<p class="discipline">{{ site.discipline }}</p>{% endif %}
+    <dl class="infos">
+      {% if site.laboratoire != "" %}<dt>Labo</dt><dd>{{ site.laboratoire }}</dd>{% endif %}
+      {% if site.universite != "" %}<dt>Univ.</dt><dd>{{ site.universite }}</dd>{% endif %}
+      {% if site.adresse != "" %}<dt>Bureau</dt><dd>{{ site.adresse }}</dd>{% endif %}
+      {% if site.email != "" %}<dt>Email</dt><dd><a href="mailto:{{ site.email }}">{{ site.email }}</a></dd>{% endif %}
+      {% if site.telephone != "" %}<dt>Tél.</dt><dd>{{ site.telephone }}</dd>{% endif %}
+    </dl>
+    <p class="liens">
+      {% for l in site.liens %}{% if l.url != "" %}<a href="{{ l.url }}">{{ l.nom }} ↗</a>{% endif %}{% endfor %}
+    </p>
+  </div>
+</section>
+
+{{ content }}
