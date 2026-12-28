@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!-- Aperçu local : fabrique dans le navigateur la page que GitHub fabrique en ligne. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Aperçu</title>
+  <script src="https://cdn.jsdelivr.net/npm/liquidjs@10.21.0/dist/liquid.browser.min.js" integrity="sha384-pQ7jEnBt3Rhip6z0bnGT5e7ye7BE1fW110LPUXwfxeM29wy6TREvExAqC16I6FU4" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js" integrity="sha384-H+hy9ULve6xfxRkWIh/YOtvDdpXgV2fmAGQkIDTxIgZwNoaoBal14Di2YTMR6MzR" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js" integrity="sha384-+pxiN6T7yvpryuJmE1gM9PX7yQit15auDb+ZwwvJOd/4be2Cie5/IuVXgQb/S9du" crossorigin="anonymous"></script>
+</head>
+<body>
+<script>
+  async function lire(chemin) {
+    const r = await fetch('/' + chemin);
+    if (!r.ok) throw new Error('Fichier introuvable : ' + chemin);
+    return r.text();
+  }
+
+  function yaml(texte, fichier) {
+    // jsyaml laisse passer certains guillemets oubliés que GitHub refuse
+    texte.split(/\r?\n/).forEach((ligne, i) => {
+      if (/^\s*(- )?[\w-]+:\s*"/.test(ligne) && !/^\s*(- )?[\w-]+:\s*"(?:[^"\\]|\\.)*"\s*(#.*)?$/.test(ligne)) {
+        throw new Error('Erreur dans ' + fichier + ', guillemet oublié ou en trop :\n\n' + ligne.trim());
+      }
+    });
+    try { return jsyaml.load(texte) || {}; }
+    catch (e) { throw new Error('Erreur dans ' + fichier + ' (souvent un guillemet oublié) :\n\n' + e.message); }
+  }
+
+  // Sépare l'en-tête entre les deux lignes "---" du reste du fichier
+  function decouper(texte, fichier) {
+    const m = texte.match(/^\uFEFF?---[ \t]*\r?\n([\s\S]*?)^---[ \t]*(?:\r?\n|$)/m);
+    return m && m.index === 0
+      ? { entete: yaml(m[1], fichier), corps: texte.slice(m[0].length) }
+      : { entete: {}, corps: texte };
+  }
+
+  async function afficher() {
+    if (!window.liquidjs || !window.marked || !window.jsyaml) {
+      throw new Error("L'aperçu a besoin d'une connexion internet. Vérifier la connexion puis appuyer sur F5.");
+    }
+    const nom = decodeURIComponent(location.pathname).replace(/^\//, '').replace(/\.html$/, '') || 'index';
+    const site = yaml(await lire('_config.yml'), '_config.yml');
+    site.time = new Date();
+
+    const { entete, corps } = decouper(await lire(nom + '.md'), nom + '.md');
+    const page = { ...entete, url: nom === 'index' ? '/' : '/' + nom + '.html' };
+
+    const liquid = new liquidjs.Liquid();
+    // En local le site est à la racine : on ignore "baseurl"
+    liquid.registerFilter('relative_url', v => '/' + String(v ?? '').replace(/^\//, ''));
+
+    let content = marked.parse(await liquid.parseAndRender(corps, { site, page }));
+    let gabarit = entete.layout;
+    while (gabarit) {
+      const fichier = '_layouts/' + gabarit + '.html';
+      const g = decouper(await lire(fichier), fichier);
+      content = await liquid.parseAndRender(g.corps, { site, page, content });
+      gabarit = g.entete.layout;
+    }
+    document.open();
+    document.write(content);
+    document.close();
+  }
+
+  afficher().catch(e => {
+    const bloc = document.createElement('pre');
+    bloc.style.cssText = 'margin:2rem;font:16px/1.5 sans-serif;white-space:pre-wrap;color:#a00';
+    bloc.textContent = e.message;
+    document.body.replaceChildren(bloc);
+  });
+</script>
+</body>
+</html>

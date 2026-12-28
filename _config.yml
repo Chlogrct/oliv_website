@@ -61,3 +61,4 @@ baseurl: "/oliv_website"
 markdown: kramdown
 exclude:
   - README.md
+  - apercu
