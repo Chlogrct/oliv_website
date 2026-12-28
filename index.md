@@ -19,7 +19,4 @@ title: Accueil
 - [Thème 2]
 - [Thème 3]
 
-## Actualités
 
-- **[Mois Année]** : [Une actualité, ex : parution d'un article, colloque, soutenance...]
-- **[Mois Année]** : [Une autre actualité]
